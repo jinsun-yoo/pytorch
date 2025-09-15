@@ -815,8 +815,10 @@ Tensor scaled_dot_product_attention(
     choice_int = _fused_sdp_choice_stub(query_.device().type(),
           query_, key, value, attn_mask_, dropout_p, is_causal, scale, enable_gqa);
   }
-  const auto query_device_type = query_.device().type();
-  const auto backend = static_cast<SDPBackend>(choice_int);
+  auto query_device_type = query_.device().type();
+  auto backend = static_cast<SDPBackend>(choice_int);
+  backend = SDPBackend::efficient_attention;
+  query_device_type = DeviceType::CUDA;
   auto attn_mask = convert_boolean_attn_mask(attn_mask_, query_.dtype());
   switch (backend) {
     case SDPBackend::cudnn_attention: {
